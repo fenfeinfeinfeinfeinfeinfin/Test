@@ -4359,7 +4359,7 @@ let fw=null,fst=0,fres=null;                       // fst: 0 idle · 1 loading �
 const note=t=>{try{const e=$("eng");if(e)e.innerHTML="<small>"+t+"</small>"}catch(e){}};
 const u8=s=>{const n=atob(s),u=new Uint8Array(n.length);for(let i=0;i<n.length;i++)u[i]=n.charCodeAt(i);return u};
 function loadFairy(){if(fst!==0)return;fst=1;
- if(typeof SharedArrayBuffer!=="function"||typeof Worker!=="function"||self.crossOriginIsolated!==true){fst=-1;note("Fairy-Stockfish can’t run here (needs a cross-origin-isolated page) — it will use the built-in search instead");return}
+ if(typeof SharedArrayBuffer!=="function"||typeof Worker!=="function"||self.crossOriginIsolated!==true){fst=-1;note("Fairy-Stockfish can’t run here (isolated: "+self.crossOriginIsolated+" · SharedArrayBuffer: "+(typeof SharedArrayBuffer)+" · Worker: "+(typeof Worker)+") — using built-in search instead");return}
  try{const D=window.FSF_DATA;if(!D){fst=-1;return}
   const U=(s,t)=>URL.createObjectURL(new Blob([u8(s)],{type:t})),jsU=U(D.js,"text/javascript"),wkU=U(D.wk,"text/javascript"),waU=U(D.wa,"application/wasm");
   const code="importScripts('"+jsU+"');let eng=null,q=[];const F=self.Stockfish||self.Fairystockfish;F({mainScriptUrlOrBlob:'"+jsU+"',locateFile:f=>f.endsWith('.wasm')?'"+waU+"':f.endsWith('worker.js')?'"+wkU+"':f}).then(sf=>{eng=sf;sf.addMessageListener(l=>postMessage(l));q.forEach(m=>sf.postMessage(m));q=[]}).catch(()=>postMessage('FAIRYFAIL'));onmessage=e=>{eng?eng.postMessage(e.data):q.push(e.data)};";
