@@ -41,6 +41,8 @@ public class MainActivity extends BridgeActivity {
                 return r;
             }
         });
+        // the page was already requested before the client above existed (so it had no headers): load it again
+        getBridge().getWebView().post(new Runnable() { public void run() { getBridge().getWebView().reload(); } });
         getBridge().getWebView().addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void set(final boolean on) {
