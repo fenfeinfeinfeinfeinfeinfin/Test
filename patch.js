@@ -9,6 +9,12 @@ import android.content.pm.ActivityInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import java.util.HashMap;
+import java.util.Map;
+import com.getcapacitor.BridgeWebViewClient;
 import android.webkit.JavascriptInterface;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -20,6 +26,21 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+        // cross-origin isolation (needed by Fairy-Stockfish): add the two headers to every local page/file response
+        getBridge().setWebViewClient(new BridgeWebViewClient(getBridge()) {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                WebResourceResponse r = super.shouldInterceptRequest(view, request);
+                if (r != null) {
+                    Map<String, String> h = new HashMap<String, String>();
+                    if (r.getResponseHeaders() != null) h.putAll(r.getResponseHeaders());
+                    h.put("Cross-Origin-Opener-Policy", "same-origin");
+                    h.put("Cross-Origin-Embedder-Policy", "credentialless");
+                    r.setResponseHeaders(h);
+                }
+                return r;
+            }
+        });
         getBridge().getWebView().addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void set(final boolean on) {
